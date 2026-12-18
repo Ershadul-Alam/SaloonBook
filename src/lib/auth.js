@@ -12,4 +12,13 @@ export const auth = betterAuth({
   emailAndPassword: {    
         enabled: true
     },
+    user: {
+    additionalFields: {
+      role: {
+        type: ["admin", "user"],
+        input: false,
+        defaultValue: "user",
+      },
+    },
+  },
 });
