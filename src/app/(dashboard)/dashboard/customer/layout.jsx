@@ -5,7 +5,7 @@ import DashboardShell from "@/components/dashboard-shell";
 
 const customerNavItems = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "My Appointments", href: "/dashboard/appointments", icon: CalendarDays },
+  { label: "My Appointments", href: "/dashboard/customer/myAppointments", icon: CalendarDays },
   { label: "My Profile", href: "/dashboard/profile", icon: User },
 ];
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const publicRoutes = [
   { label: "Home", href: "/" },
-  { label: "Browse Services", href: "/services" },
+  { label: "Browse Services", href: "/browseServices" },
   { label: "Sign In", href: "/signin" },
 ];
 

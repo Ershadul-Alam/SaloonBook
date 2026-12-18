@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Toaster, toast } from "@/components/ui/toast";
 
 const CATEGORIES = [
   "Haircut & Styling",
@@ -17,19 +18,15 @@ export default function AdminServicesPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [duration, setDuration] = useState("");
-  const [imageFile, setImageFile] = useState(null);
+  const [imageFile, setImageFile] = useState("");
   const [status, setStatus] = useState("active");
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [createdService, setCreatedService] = useState(null);
-
-
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
-    setCreatedService(null);
 
     const parsedPrice = Number(price);
     const parsedDuration = Number(duration);
@@ -49,57 +46,62 @@ export default function AdminServicesPage() {
       return;
     }
 
-    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-    if (!apiKey) {
-      setError("ImgBB API key (NEXT_PUBLIC_IMGBB_API_KEY) is not configured.");
+    const apiBaseUri = process.env.NEXT_PUBLIC_SERVER_BASE_URI;
+    if (!apiBaseUri) {
+      setError("Server base URI (NEXT_PUBLIC_SERVER_BASE_URI) is not configured.");
       return;
     }
-
     setLoading(true);
+
+    const serviceData = {
+      serviceName: serviceName.trim(),
+      category,
+      description: description.trim(),
+      price: parsedPrice,
+      duration: parsedDuration,
+      image: imageFile,
+      status,
+    };
+
     try {
-      const formData = new FormData();
-      formData.append("image", imageFile);
-
-      const res = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+      const response = await fetch(`${apiBaseUri}/services`, {
         method: "POST",
-        body: formData,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(serviceData),
       });
-      const result = await res.json();
 
-      if (!res.ok || !result.success) {
-        throw new Error(result?.error?.message || "Image upload failed.");
+      if (!response.ok) {
+        throw new Error(`Failed to create service (${response.status}).`);
       }
 
-      const serviceData = {
-        serviceName: serviceName.trim(),
-        category,
-        description: description.trim(),
-        price: parsedPrice,
-        duration: parsedDuration,
-        image: result.data.url,
-        status,
-      };
-
-      setCreatedService(serviceData);
       setServiceName("");
       setCategory(CATEGORIES[0]);
       setDescription("");
       setPrice("");
       setDuration("");
-      setImageFile(null);
+      setImageFile("");
       setStatus("active");
+      toast.add({
+        title: "Service created",
+        description: `${serviceData.serviceName} was added successfully.`,
+        type: "success",
+      });
     } catch (err) {
-      setError(err.message || "Something went wrong while creating the service.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while creating the service."
+      );
     } finally {
       setLoading(false);
     }
-
-      const data = {serviceName, category, description, price, duration, imageFile, status};
-      console.log(data);
   }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <Toaster />
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-[var(--espresso)]">
           Manage Services
@@ -120,16 +122,6 @@ export default function AdminServicesPage() {
           >
             {error}
           </p>
-        )}
-
-        {createdService && (
-          <div
-            role="status"
-            className="rounded-md border border-[var(--sage)] bg-[var(--sage)]/10 px-3 py-2 text-sm text-[var(--espresso)]"
-          >
-            Service <strong>{createdService.serviceName}</strong> prepared with
-            image hosted on ImgBB.
-          </div>
         )}
 
         <div>
@@ -237,7 +229,7 @@ export default function AdminServicesPage() {
           </div>
         </div>
 
-        <div>
+        {/* <div>
           <label
             htmlFor="image"
             className="block text-sm font-medium text-[var(--espresso)]"
@@ -256,6 +248,25 @@ export default function AdminServicesPage() {
           <p className="mt-1 text-xs text-[var(--espresso)]/70">
             Upload an image file (hosted via ImgBB).
           </p>
+        </div> */}
+
+        <div>
+          <label
+            htmlFor="serviceImage"
+            className="block text-sm font-medium text-[var(--espresso)]"
+          >
+            Image
+          </label>
+          <input
+            id="serviceImage"
+            name="serviceImage"
+            type="text"
+            required
+            value={imageFile}
+            onChange={(e) => setImageFile(e.target.value)}
+            placeholder="e.g., image url"
+            className="mt-1 w-full rounded-md border border-[var(--blush)] bg-[var(--ivory)] px-3 py-2 text-sm text-[var(--espresso)] placeholder:text-[var(--espresso)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mauve)]"
+          />
         </div>
 
         <div>
@@ -282,7 +293,7 @@ export default function AdminServicesPage() {
           disabled={loading}
           className="w-full rounded-md bg-[var(--mauve)] px-4 py-2.5 text-sm font-medium text-[var(--ivory)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mauve)]"
         >
-          {loading ? "Uploading & Saving..." : "Add Service"}
+          {loading ? "Saving..." : "Add Service"}
         </button>
       </form>
     </div>
