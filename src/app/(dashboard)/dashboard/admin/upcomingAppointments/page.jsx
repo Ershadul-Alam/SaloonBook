@@ -271,6 +271,11 @@ export default function UpcomingAppointmentsPage() {
                       <dt className="sr-only">Time</dt>
                       <dd>{formatAppointmentTime(appointment.appointmentTime)}</dd>
                     </div>
+                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--blush)]/30 px-3 py-1 text-[var(--espresso)]">
+                      <dd className="capitalize">
+                        {appointment.paymentStatus || "Unknown"}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
               </li>

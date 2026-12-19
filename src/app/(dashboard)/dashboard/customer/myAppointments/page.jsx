@@ -93,6 +93,8 @@ export default function MyAppointmentsPage() {
   const [cancellingId, setCancellingId] = useState(null);
   const [cancelError, setCancelError] = useState("");
   const [appointmentToCancel, setAppointmentToCancel] = useState(null);
+  const [payingId, setPayingId] = useState(null);
+  const [paymentError, setPaymentError] = useState("");
   const customerEmail = session?.user?.email;
 
   useEffect(() => {
@@ -147,8 +149,7 @@ export default function MyAppointmentsPage() {
           if (
             !Array.isArray(serviceData) ||
             serviceData.some(
-              (service) =>
-                !service || !getId(service._id ?? service.id)
+              (service) => !service || !getId(service._id ?? service.id)
             )
           ) {
             throw new Error("The services response has an unexpected format.");
@@ -226,6 +227,58 @@ export default function MyAppointmentsPage() {
     }
   }
 
+  async function handlePayWithStripe(appointmentId) {
+    setPaymentError("");
+    setPayingId(appointmentId);
+    let isRedirecting = false;
+
+    try {
+      const apiBaseUri = process.env.NEXT_PUBLIC_SERVER_BASE_URI?.replace(
+        /\/+$/,
+        ""
+      );
+      if (!apiBaseUri) {
+        throw new Error(
+          "Server base URI (NEXT_PUBLIC_SERVER_BASE_URI) is not configured."
+        );
+      }
+
+      const response = await fetch(
+        `${apiBaseUri}/create-checkout-session`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ appointmentId }),
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || `Failed to start Stripe checkout (${response.status}).`
+        );
+      }
+
+      if (typeof data.url !== "string" || !data.url) {
+        throw new Error("Payment URL was not returned by the server.");
+      }
+
+      isRedirecting = true;
+      window.location.assign(data.url);
+    } catch (paymentRequestError) {
+      setPaymentError(
+        paymentRequestError instanceof Error
+          ? paymentRequestError.message
+          : "Something went wrong while starting Stripe checkout."
+      );
+    } finally {
+      if (!isRedirecting) {
+        setPayingId(null);
+      }
+    }
+  }
+
   return (
     <section className="space-y-6">
       <header>
@@ -276,6 +329,14 @@ export default function MyAppointmentsPage() {
         </div>
       ) : (
         <>
+          {paymentError && (
+            <p
+              role="alert"
+              className="rounded-md border border-[var(--mauve)] bg-[var(--blush)]/20 px-4 py-3 text-sm text-[var(--espresso)]"
+            >
+              {paymentError}
+            </p>
+          )}
           <ul className="space-y-4">
             {appointments.map((appointment) => {
               const appointmentId = getId(appointment._id ?? appointment.id);
@@ -284,6 +345,13 @@ export default function MyAppointmentsPage() {
                 "Service details unavailable";
               const isApproved =
                 appointment.appointmentState.toLowerCase() === "approved";
+              const paymentStatus =
+                typeof appointment.paymentStatus === "string"
+                  ? appointment.paymentStatus.trim().toLowerCase()
+                  : "";
+              const isPaid = paymentStatus === "paid";
+              const isUnpaid = paymentStatus === "unpaid";
+              const canPay = isApproved && isUnpaid;
               const StatusIcon = isApproved ? BadgeCheck : Hourglass;
 
               return (
@@ -339,22 +407,39 @@ export default function MyAppointmentsPage() {
                       <StatusIcon aria-hidden="true" size={16} />
                       {appointment.appointmentState}
                     </span>
-                    <button
-                      type="button"
-                      disabled={cancellingId !== null}
-                      onClick={() => {
-                        setCancelError("");
-                        setAppointmentToCancel({
-                          id: appointmentId,
-                          serviceName,
-                        });
-                      }}
-                      className="rounded-md border border-[var(--mauve)] px-3 py-1.5 text-sm font-medium text-[var(--mauve)] hover:bg-[var(--blush)]/20 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mauve)]"
-                    >
-                      {cancellingId === appointmentId
-                        ? "Cancelling..."
-                        : "Cancel appointment"}
-                    </button>
+                    <span className="inline-flex w-fit items-center rounded-full bg-[var(--blush)]/30 px-3 py-1.5 text-sm font-medium capitalize text-[var(--espresso)]">
+                      Payment: {appointment.paymentStatus || "Unknown"}
+                    </span>
+                    {canPay && (
+                      <button
+                        type="button"
+                        disabled={payingId !== null || cancellingId !== null}
+                        onClick={() => handlePayWithStripe(appointmentId)}
+                        className="rounded-md border border-[var(--mauve)] px-3 py-1.5 text-sm font-medium text-[var(--mauve)] hover:bg-[var(--blush)]/20 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mauve)]"
+                      >
+                        {payingId === appointmentId
+                          ? "Redirecting..."
+                          : "Pay with Stripe"}
+                      </button>
+                    )}
+                    {!isPaid && (
+                      <button
+                        type="button"
+                        disabled={cancellingId !== null || payingId !== null}
+                        onClick={() => {
+                          setCancelError("");
+                          setAppointmentToCancel({
+                            id: appointmentId,
+                            serviceName,
+                          });
+                        }}
+                        className="rounded-md border border-[var(--mauve)] px-3 py-1.5 text-sm font-medium text-[var(--mauve)] hover:bg-[var(--blush)]/20 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mauve)]"
+                      >
+                        {cancellingId === appointmentId
+                          ? "Cancelling..."
+                          : "Cancel appointment"}
+                      </button>
+                    )}
                   </div>
                 </li>
               );
