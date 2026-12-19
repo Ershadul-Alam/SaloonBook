@@ -165,8 +165,16 @@ export default function ServiceDetailsPage() {
           appointmentTime,
           serviceId: service._id,
           appointmentState: "pending",
+          paymentStatus: "unpaid",
         }),
       });
+
+      if (response.status === 409) {
+        setAppointmentError(
+          "This service is inactive or the selected date and time is no longer available. Please choose another appointment slot."
+        );
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(`Failed to make appointment (${response.status}).`);
