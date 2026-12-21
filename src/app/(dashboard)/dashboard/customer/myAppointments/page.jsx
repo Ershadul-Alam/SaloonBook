@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { getToken } from "@/lib/core/server";
 
 function getId(value) {
   if (typeof value === "string") {
@@ -38,11 +39,11 @@ function formatAppointmentDate(date) {
   return Number.isNaN(parsedDate.getTime())
     ? date
     : new Intl.DateTimeFormat("en", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }).format(parsedDate);
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(parsedDate);
 }
 
 function formatAppointmentTime(time) {
@@ -120,9 +121,15 @@ export default function MyAppointmentsPage() {
           );
         }
 
+        const token = await getToken();
         const appointmentsResponse = await fetch(
           `${apiBaseUri}/appointments`,
-          { cache: "no-store" }
+          {
+            cache: "no-store",
+            headers: {
+              authorization: `Bearer ${token}`,
+            },
+          }
         );
         if (!appointmentsResponse.ok) {
           throw new Error(
@@ -398,11 +405,10 @@ export default function MyAppointmentsPage() {
 
                   <div className="flex shrink-0 flex-row flex-wrap items-center gap-3 sm:ml-auto">
                     <span
-                      className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium ${
-                        isApproved
+                      className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium ${isApproved
                           ? "bg-[var(--sage)]/20 text-[var(--espresso)]"
                           : "bg-[var(--blush)]/40 text-[var(--espresso)]"
-                      }`}
+                        }`}
                     >
                       <StatusIcon aria-hidden="true" size={16} />
                       {appointment.appointmentState}

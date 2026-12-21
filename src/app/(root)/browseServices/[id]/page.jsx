@@ -138,7 +138,7 @@ export default function ServiceDetailsPage() {
       return;
     }
 
-    if (!session?.user?.name || !session.user.email) {
+    if (!session?.user?.id || !session.user.name || !session.user.email) {
       setAppointmentError("Sign in to make an appointment.");
       return;
     }
@@ -159,6 +159,7 @@ export default function ServiceDetailsPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          clientId: session.user.id,
           userName: session.user.name,
           email: session.user.email,
           appointmentDate,
