@@ -3,6 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  CreditCard,
+  LayoutDashboard,
+  Pencil,
+  Scissors,
+  User,
+  Users,
+} from "lucide-react";
+import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -17,6 +28,18 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
+
+const navIcons = {
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  CreditCard,
+  LayoutDashboard,
+  Pencil,
+  Scissors,
+  User,
+  Users,
+};
 
 export default function DashboardShell({ title, groupLabel, navItems, children }) {
   const pathname = usePathname();
@@ -42,7 +65,7 @@ export default function DashboardShell({ title, groupLabel, navItems, children }
             <SidebarGroupContent>
               <SidebarMenu>
                 {navItems.map((item) => {
-                  const Icon = item.icon;
+                  const Icon = navIcons[item.icon];
                   const isActive = pathname === item.href;
 
                   return (
