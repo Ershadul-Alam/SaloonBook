@@ -9,6 +9,7 @@ import {
   Hourglass,
   Scissors,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import {
   AlertDialog,
@@ -85,6 +86,7 @@ function normalizeAppointments(data) {
 }
 
 export default function MyAppointmentsPage() {
+  const router = useRouter();
   const { data: session, isPending: sessionPending } = useSession();
   const [appointments, setAppointments] = useState([]);
   const [services, setServices] = useState([]);
@@ -131,6 +133,13 @@ export default function MyAppointmentsPage() {
             },
           }
         );
+        if (
+          appointmentsResponse.status === 401 ||
+          appointmentsResponse.status === 403
+        ) {
+          router.replace("/unauthorized");
+          return;
+        }
         if (!appointmentsResponse.ok) {
           throw new Error(
             `Failed to load appointments (${appointmentsResponse.status}).`
@@ -143,9 +152,20 @@ export default function MyAppointmentsPage() {
         let serviceData = [];
 
         if (appointmentData.length > 0) {
+          const token = await getToken();
           const servicesResponse = await fetch(`${apiBaseUri}/services`, {
             cache: "no-store",
+            headers: {
+              authorization: `Bearer ${token}`,
+            },
           });
+          if (
+            servicesResponse.status === 401 ||
+            servicesResponse.status === 403
+          ) {
+            router.replace("/unauthorized");
+            return;
+          }
           if (!servicesResponse.ok) {
             throw new Error(
               `Failed to load service details (${servicesResponse.status}).`
@@ -186,7 +206,7 @@ export default function MyAppointmentsPage() {
     return () => {
       isActive = false;
     };
-  }, [customerEmail, reloadCount, sessionPending]);
+  }, [customerEmail, reloadCount, router, sessionPending]);
 
   const servicesById = new Map(
     services.map((service) => [
@@ -208,10 +228,20 @@ export default function MyAppointmentsPage() {
         );
       }
 
+      const token = await getToken();
       const response = await fetch(
         `${apiBaseUri}/appointments/${encodeURIComponent(appointmentId)}`,
-        { method: "DELETE" }
+        {
+          method: "DELETE",
+          headers: {
+            authorization: `Bearer ${token}`,
+          },
+        }
       );
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/unauthorized");
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Failed to cancel appointment (${response.status}).`);
       }
@@ -250,14 +280,23 @@ export default function MyAppointmentsPage() {
         );
       }
 
+      const token = await getToken();
       const response = await fetch(
         `${apiBaseUri}/create-checkout-session`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify({ appointmentId }),
         }
       );
+
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/unauthorized");
+        return;
+      }
 
       const data = await response.json().catch(() => ({}));
 
