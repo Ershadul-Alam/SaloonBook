@@ -83,7 +83,7 @@ export default function ManageUsersPage() {
 
   async function toggleAdminRole(user) {
     const userId = user._id ?? user.id;
-    const role = user.role === "admin" ? "customer" : "admin";
+    const role = user.role === "admin" ? "user" : "admin";
     setUpdatingId(userId);
     setRoleError("");
 
@@ -140,7 +140,7 @@ export default function ManageUsersPage() {
           Manage Users
         </h2>
         <p className="mt-1 text-sm text-[var(--espresso)]/75">
-          View user details and manage administrator access.
+          View user details and switch between user and admin roles.
         </p>
       </div>
 
@@ -199,7 +199,7 @@ export default function ManageUsersPage() {
               {users.map((user) => {
                 const userId = user._id ?? user.id;
                 const isAdmin = user.role === "admin";
-                const nextRole = isAdmin ? "customer" : "admin";
+                const nextRole = isAdmin ? "user" : "admin";
 
                 return (
                   <tr key={userId}>
@@ -229,7 +229,7 @@ export default function ManageUsersPage() {
                           />
                         </button>
                         <span className="capitalize">
-                          {user.role || "customer"}
+                          {user.role || "user"}
                         </span>
                       </div>
                     </td>
