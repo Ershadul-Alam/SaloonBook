@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SalonBook
 
-## Getting Started
+## Project Name and Description
 
-First, run the development server:
+**SalonBook** is a full-stack salon appointment and service-management website. Customers can browse salon services, book appointments, view their upcoming bookings, manage profiles, and pay for appointments. Administrators can manage services, customers, appointments, and transactions from a dedicated dashboard.
+
+## Important Features
+
+- User sign-up and sign-in with email and password
+- Role-based customer and administrator dashboards
+- Browse and filter salon services by category
+- View detailed information for each salon service
+- Create and cancel customer appointments
+- Track pending and upcoming appointment statuses
+- Administrator controls for adding and updating services
+- Administrator tools for managing users and appointment requests
+- Stripe-powered appointment payments
+- Responsive, accessible interface with a consistent salon-themed design
+
+## Technology Stack
+
+- **Framework:** Next.js 16 with the App Router
+- **Frontend:** React 19, JavaScript, Tailwind CSS 4
+- **Authentication:** Better Auth
+- **Database:** MongoDB
+- **Payments:** Stripe
+- **UI Components:** Base UI, shadcn-style components, Lucide icons
+- **Package Manager:** npm
+
+## Installation Instructions
+
+1. Make sure Node.js and npm are installed.
+2. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Ershadul-Alam/SaloonBook.git
+   cd SaloonBook
+   ```
+
+3. Install the project dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Create a `.env.local` file in the project root.
+5. Add the required environment variable names from the section below.
+6. Configure the MongoDB, external API, image-upload, authentication, and Stripe services referenced by those variables.
+
+## How to Run the Project Locally
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Other useful commands:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+npm run lint
+```
 
-## Learn More
+## Required Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+Add these variable names to `.env.local`; do not commit their values:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `BETTER_AUTH_SECRET`
+- `BETTER_AUTH_URL`
+- `DB_URI`
+- `NEXT_PUBLIC_IMGBB_API_KEY`
+- `NEXT_PUBLIC_SERVER_BASE_URI`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- `STRIPE_SECRET_KEY`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`NEXT_PUBLIC_*` variables are exposed to browser code, so only use values intended for public exposure.
 
-## Deploy on Vercel
+## Live Website Link
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Visit the deployed website: [https://saloon-book-nu.vercel.app/](https://saloon-book-nu.vercel.app/)
