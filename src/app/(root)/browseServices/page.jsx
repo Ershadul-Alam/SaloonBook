@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,7 +12,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+const CATEGORIES = [
+  "Haircut & Styling",
+  "Facial & Skincare",
+  "Hair Coloring",
+  "Hair Treatment",
+  "Nail Care",
+  "Massage & Spa",
+];
+
 export default function BrowseServicesPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const selectedCategory = searchParams.get("category") || "";
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -32,7 +46,11 @@ export default function BrowseServicesPage() {
           );
         }
 
-        const response = await fetch(`${apiBaseUri}/services`, {
+        const servicesUrl = selectedCategory
+          ? `${apiBaseUri}/services?${new URLSearchParams({ category: selectedCategory }).toString()}`
+          : `${apiBaseUri}/services`;
+
+        const response = await fetch(servicesUrl, {
           cache: "no-store",
         });
         if (!response.ok) {
@@ -69,7 +87,7 @@ export default function BrowseServicesPage() {
     return () => {
       isActive = false;
     };
-  }, [reloadCount]);
+  }, [reloadCount, selectedCategory]);
 
   return (
     <main className="min-h-full bg-[var(--ivory)] px-4 py-10 text-[var(--espresso)] sm:px-6 sm:py-14">
@@ -85,6 +103,38 @@ export default function BrowseServicesPage() {
             Find the right salon service for your next moment of self-care.
           </p>
         </header>
+
+        <div className="mb-6 flex items-center justify-end gap-2">
+          <label
+            htmlFor="category-filter"
+            className="text-sm font-medium text-[var(--espresso)]"
+          >
+            Filter by category
+          </label>
+          <select
+            id="category-filter"
+            value={selectedCategory}
+            onChange={(e) => {
+              const nextCategory = e.target.value;
+              const params = new URLSearchParams(searchParams.toString());
+              if (nextCategory) {
+                params.set("category", nextCategory);
+              } else {
+                params.delete("category");
+              }
+              const query = params.toString();
+              router.replace(query ? `${pathname}?${query}` : pathname);
+            }}
+            className="rounded-md border border-[var(--blush)] bg-[var(--ivory)] px-3 py-1.5 text-sm text-[var(--espresso)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mauve)]"
+          >
+            <option value="">All Categories</option>
+            {CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+        </div>
 
         {error && (
           <div
