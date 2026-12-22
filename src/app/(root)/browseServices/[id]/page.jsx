@@ -241,7 +241,7 @@ export default function ServiceDetailsPage() {
           </div>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-            <Card className="border border-[var(--blush)] bg-[var(--ivory)] text-[var(--espresso)]">
+            <Card className="border border-[var(--blush)] bg-gradient-to-br from-[var(--blush)]/45 via-[var(--ivory)] to-[var(--sage)]/25 text-[var(--espresso)] shadow-sm">
               {service.image ? (
                 <img
                   src={service.image}
@@ -299,7 +299,7 @@ export default function ServiceDetailsPage() {
               </CardContent>
             </Card>
 
-            <Card className="border border-[var(--blush)] bg-[var(--ivory)] text-[var(--espresso)] lg:sticky lg:top-6">
+            <Card className="border border-[var(--blush)] bg-gradient-to-br from-[var(--blush)]/45 via-[var(--ivory)] to-[var(--sage)]/25 text-[var(--espresso)] shadow-sm lg:sticky lg:top-6">
               <CardHeader>
                 <CardTitle className="text-xl font-semibold text-[var(--espresso)]">
                   Make an appointment
