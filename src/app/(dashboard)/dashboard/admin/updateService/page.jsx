@@ -50,7 +50,7 @@ export default function UpdateServicePage() {
         }
 
         const token = await getToken();
-        const response = await fetch(`${apiBaseUri}/services`, {
+        const response = await fetch(`${apiBaseUri}/getAllServices`, {
           cache: "no-store",
           headers: {
             authorization: `Bearer ${token}`,

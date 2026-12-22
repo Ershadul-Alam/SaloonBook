@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster, toast } from "@/components/ui/toast";
 import { useSession } from "@/lib/auth-client";
+import { getToken } from "@/lib/core/server";
 import {
   Card,
   CardContent,
@@ -37,6 +38,7 @@ function getLocalDateString() {
 
 export default function ServiceDetailsPage() {
   const { id } = useParams();
+  const router = useRouter();
   const { data: session, isPending: sessionPending } = useSession();
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -72,9 +74,17 @@ export default function ServiceDetailsPage() {
           );
         }
 
+        const token = await getToken();
         const response = await fetch(`${apiBaseUri}/services`, {
           cache: "no-store",
+          headers: {
+            authorization: `Bearer ${token}`,
+          },
         });
+        if (response.status === 401 || response.status === 403) {
+          router.replace("/unauthorized");
+          return;
+        }
         if (!response.ok) {
           throw new Error(`Failed to load services (${response.status}).`);
         }
@@ -116,7 +126,7 @@ export default function ServiceDetailsPage() {
     return () => {
       isActive = false;
     };
-  }, [id, reloadCount]);
+  }, [id, reloadCount, router]);
 
   function openAppointmentOptions() {
     setMinimumDate(getLocalDateString());
@@ -153,10 +163,12 @@ export default function ServiceDetailsPage() {
 
     setSubmittingAppointment(true);
     try {
+      const token = await getToken();
       const response = await fetch(`${apiBaseUri}/appointments`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           clientId: session.user.id,
@@ -169,6 +181,11 @@ export default function ServiceDetailsPage() {
           paymentStatus: "unpaid",
         }),
       });
+
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/unauthorized");
+        return;
+      }
 
       if (response.status === 409) {
         setAppointmentError(

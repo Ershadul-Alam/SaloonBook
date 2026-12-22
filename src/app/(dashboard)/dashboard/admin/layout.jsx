@@ -3,8 +3,8 @@ import { requireRole } from "@/lib/core/server";
 
 const adminNavItems = [
   { label: "Overview", href: "/dashboard/admin", icon: "LayoutDashboard" },
-  { label: "Manage Services", href: "/dashboard/admin/services", icon: "Scissors" },
-  { label: "Update Service", href: "/dashboard/admin/updateService", icon: "Pencil" },
+  { label: "Add Service", href: "/dashboard/admin/services", icon: "Pencil" },
+  { label: "Update Service", href: "/dashboard/admin/updateService", icon: "Scissors" },
   { label: "Upcoming Appointments", href: "/dashboard/admin/upcomingAppointments", icon: "CalendarCheck" },
   { label: "Pending Appointments", href: "/dashboard/admin/pendingAppointments", icon: "CalendarClock" },
   { label: "Manage Users", href: "/dashboard/admin/manageUsers", icon: "Users" },
