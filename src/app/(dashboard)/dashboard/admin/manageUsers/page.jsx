@@ -1,8 +1,11 @@
 "use client";
 
+import { getToken } from "@/lib/core/server";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function ManageUsersPage() {
+  const router = useRouter();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -25,9 +28,17 @@ export default function ManageUsersPage() {
           );
         }
 
+        const token = await getToken();
         const response = await fetch(`${apiBaseUri}/user`, {
           cache: "no-store",
+          headers: {
+            authorization: `Bearer ${token}`,
+          },
         });
+        if (response.status === 401 || response.status === 403) {
+          router.replace("/unauthorized");
+          return;
+        }
         if (!response.ok) {
           throw new Error(`Failed to load users (${response.status}).`);
         }
@@ -68,7 +79,7 @@ export default function ManageUsersPage() {
     return () => {
       isActive = false;
     };
-  }, [reloadCount]);
+  }, [reloadCount, router]);
 
   async function toggleAdminRole(user) {
     const userId = user._id ?? user.id;
@@ -84,14 +95,22 @@ export default function ManageUsersPage() {
         );
       }
 
+      const token = await getToken();
       const response = await fetch(
         `${apiBaseUri}/user/${encodeURIComponent(userId)}`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            "Content-Type": "application/json",
+            authorization: `Bearer ${token}`
+          },
           body: JSON.stringify({ role }),
         }
       );
+      if (response.status === 401 || response.status === 403) {
+          router.replace("/unauthorized");
+          return;
+        }
       if (!response.ok) {
         throw new Error(`Failed to update user role (${response.status}).`);
       }
