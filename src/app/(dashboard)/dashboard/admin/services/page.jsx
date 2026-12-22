@@ -1,5 +1,7 @@
 "use client";
 
+import { getToken } from "@/lib/core/server";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Toaster, toast } from "@/components/ui/toast";
 
@@ -13,6 +15,7 @@ const CATEGORIES = [
 ];
 
 export default function AdminServicesPage() {
+  const router = useRouter();
   const [serviceName, setServiceName] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [description, setDescription] = useState("");
@@ -64,14 +67,20 @@ export default function AdminServicesPage() {
     };
 
     try {
+      const token = await getToken();
       const response = await fetch(`${apiBaseUri}/services`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(serviceData),
       });
 
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/unauthorized");
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Failed to create service (${response.status}).`);
       }

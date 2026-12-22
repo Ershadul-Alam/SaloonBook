@@ -1,5 +1,7 @@
 "use client";
 
+import { getToken } from "@/lib/core/server";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 function getDateValue(value) {
@@ -79,6 +81,7 @@ function shortenReference(value) {
 }
 
 export default function TransactionsPage() {
+  const router = useRouter();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -99,10 +102,20 @@ export default function TransactionsPage() {
           );
         }
 
-        const transactionsResponse = await fetch(
-          `${apiBaseUri}/transactions`,
-          { cache: "no-store" }
-        );
+        const token = await getToken();
+        const transactionsResponse = await fetch(`${apiBaseUri}/transactions`, {
+          cache: "no-store",
+          headers: {
+            authorization: `Bearer ${token}`,
+          },
+        });
+        if (
+          transactionsResponse.status === 401 ||
+          transactionsResponse.status === 403
+        ) {
+          router.replace("/unauthorized");
+          return;
+        }
         if (!transactionsResponse.ok) {
           throw new Error(
             `Failed to load transactions (${transactionsResponse.status}).`
@@ -135,7 +148,7 @@ export default function TransactionsPage() {
     return () => {
       isActive = false;
     };
-  }, [reloadCount]);
+  }, [reloadCount, router]);
 
   return (
     <section className="space-y-6">

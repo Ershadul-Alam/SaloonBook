@@ -1,5 +1,7 @@
 "use client";
 
+import { getToken } from "@/lib/core/server";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BadgeCheck,
@@ -73,6 +75,7 @@ function formatAppointmentTime(time) {
 }
 
 export default function UpcomingAppointmentsPage() {
+  const router = useRouter();
   const [appointments, setAppointments] = useState([]);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -94,10 +97,23 @@ export default function UpcomingAppointmentsPage() {
           );
         }
 
+        const token = await getToken();
         const appointmentsResponse = await fetch(
           `${apiBaseUri}/upcomingAppointments`,
-          { cache: "no-store" }
+          {
+            cache: "no-store",
+            headers: {
+              authorization: `Bearer ${token}`,
+            },
+          }
         );
+        if (
+          appointmentsResponse.status === 401 ||
+          appointmentsResponse.status === 403
+        ) {
+          router.replace("/unauthorized");
+          return;
+        }
         if (!appointmentsResponse.ok) {
           throw new Error(
             `Failed to load upcoming appointments (${appointmentsResponse.status}).`
@@ -110,9 +126,20 @@ export default function UpcomingAppointmentsPage() {
         let serviceData = [];
 
         if (approvedAppointments.length > 0) {
+          const token = await getToken();
           const servicesResponse = await fetch(`${apiBaseUri}/services`, {
             cache: "no-store",
+            headers: {
+              authorization: `Bearer ${token}`,
+            },
           });
+          if (
+            servicesResponse.status === 401 ||
+            servicesResponse.status === 403
+          ) {
+            router.replace("/unauthorized");
+            return;
+          }
           if (!servicesResponse.ok) {
             throw new Error(
               `Failed to load service details (${servicesResponse.status}).`
@@ -153,7 +180,7 @@ export default function UpcomingAppointmentsPage() {
     return () => {
       isActive = false;
     };
-  }, [reloadCount]);
+  }, [reloadCount, router]);
 
   const servicesById = new Map(
     services.map((service) => [

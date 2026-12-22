@@ -8,6 +8,8 @@ import {
   Scissors,
   UserRound,
 } from "lucide-react";
+import { getToken } from "@/lib/core/server";
+import { useRouter } from "next/navigation";
 
 function getId(value) {
   if (typeof value === "string") {
@@ -72,6 +74,7 @@ function formatAppointmentTime(time) {
 }
 
 export default function PendingAppointmentsPage() {
+  const router = useRouter();
   const [appointments, setAppointments] = useState([]);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,10 +99,23 @@ export default function PendingAppointmentsPage() {
           );
         }
 
+        const token = await getToken();
         const appointmentsResponse = await fetch(
           `${apiBaseUri}/pendingAppointments`,
-          { cache: "no-store" }
+          {
+            cache: "no-store",
+            headers: {
+              authorization: `Bearer ${token}`,
+            },
+          }
         );
+        if (
+          appointmentsResponse.status === 401 ||
+          appointmentsResponse.status === 403
+        ) {
+          router.replace("/unauthorized");
+          return;
+        }
         if (!appointmentsResponse.ok) {
           throw new Error(
             `Failed to load pending appointments (${appointmentsResponse.status}).`
@@ -112,9 +128,20 @@ export default function PendingAppointmentsPage() {
         let serviceData = [];
 
         if (pendingAppointments.length > 0) {
+          const token = await getToken();
           const servicesResponse = await fetch(`${apiBaseUri}/services`, {
             cache: "no-store",
+            headers: {
+              authorization: `Bearer ${token}`,
+            },
           });
+          if (
+            servicesResponse.status === 401 ||
+            servicesResponse.status === 403
+          ) {
+            router.replace("/unauthorized");
+            return;
+          }
           if (!servicesResponse.ok) {
             throw new Error(
               `Failed to load service details (${servicesResponse.status}).`
@@ -156,7 +183,7 @@ export default function PendingAppointmentsPage() {
     return () => {
       isActive = false;
     };
-  }, [reloadCount]);
+  }, [reloadCount, router]);
 
   async function updateAppointmentState(appointmentId, appointmentState) {
     setUpdatingId(appointmentId);
@@ -171,14 +198,22 @@ export default function PendingAppointmentsPage() {
         );
       }
 
+      const token = await getToken();
       const response = await fetch(
         `${apiBaseUri}/appointments/${encodeURIComponent(appointmentId)}`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify({ appointmentState }),
         }
       );
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/unauthorized");
+        return;
+      }
       if (!response.ok) {
         throw new Error(
           `Failed to update appointment (${response.status}).`

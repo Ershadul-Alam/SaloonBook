@@ -1,5 +1,7 @@
 "use client";
 
+import { getToken } from "@/lib/core/server";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +24,7 @@ const fieldClassName =
   "mt-1 w-full rounded-md border border-[var(--blush)] bg-[var(--ivory)] px-3 py-2 text-sm text-[var(--espresso)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mauve)]";
 
 export default function UpdateServicePage() {
+  const router = useRouter();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -46,9 +49,17 @@ export default function UpdateServicePage() {
           );
         }
 
+        const token = await getToken();
         const response = await fetch(`${apiBaseUri}/services`, {
           cache: "no-store",
+          headers: {
+            authorization: `Bearer ${token}`,
+          },
         });
+        if (response.status === 401 || response.status === 403) {
+          router.replace("/unauthorized");
+          return;
+        }
         if (!response.ok) {
           throw new Error(`Failed to load services (${response.status}).`);
         }
@@ -83,7 +94,7 @@ export default function UpdateServicePage() {
     return () => {
       isActive = false;
     };
-  }, [reloadCount]);
+  }, [reloadCount, router]);
 
   function startEditing(service) {
     setEditError("");
@@ -138,14 +149,22 @@ export default function UpdateServicePage() {
         );
       }
 
+      const token = await getToken();
       const response = await fetch(
         `${apiBaseUri}/services/${encodeURIComponent(editingService._id)}`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify(serviceData),
         }
       );
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/unauthorized");
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Failed to update service (${response.status}).`);
       }
@@ -189,10 +208,20 @@ export default function UpdateServicePage() {
         );
       }
 
+      const token = await getToken();
       const response = await fetch(
         `${apiBaseUri}/services/${encodeURIComponent(service._id)}`,
-        { method: "DELETE" }
+        {
+          method: "DELETE",
+          headers: {
+            authorization: `Bearer ${token}`,
+          },
+        }
       );
+      if (response.status === 401 || response.status === 403) {
+        router.replace("/unauthorized");
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Failed to delete service (${response.status}).`);
       }
