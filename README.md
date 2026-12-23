@@ -77,8 +77,6 @@ Add these variable names to `.env.local`; do not commit their values:
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
 - `STRIPE_SECRET_KEY`
 
-`NEXT_PUBLIC_*` variables are exposed to browser code, so only use values intended for public exposure.
-
 ## Live Website Link
 
 Visit the deployed website: [https://saloon-book-nu.vercel.app/](https://saloon-book-nu.vercel.app/)
